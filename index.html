@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify – Para mi princesa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #000000;
+            --bg-base: #121212;
+            --bg-highlight: #1a1a1a;
+            --bg-card: #181818;
+            --bg-card-hover: #232323;
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --spotify-green: #1ed760;
+            --spotify-green-hover: #1fdf64;
+            
+            /* Nuevos colores personalizados */
+            --love-red: #ff3b30;
+            --purple-soft: #b39ddb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Figtree', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            padding: 8px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            gap: 8px;
+            height: calc(100vh - 90px);
+            min-height: 0;
+        }
+
+        /* Lateral Izquierdo (Sidebar) */
+        .left-sidebar {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-box {
+            background-color: var(--bg-base);
+            border-radius: 8px;
+            padding: 24px 24px;
+        }
+
+        .spotify-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 26px;
+            padding-left: 4px;
+        }
+
+        .spotify-logo i {
+            color: var(--spotify-green);
+            font-size: 28px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main);
+        }
+
+        .nav-item i {
+            font-size: 24px;
+        }
+
+        .library-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 8px;
+            overflow-y: auto;
+        }
+
+        .library-header {
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 16px;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+        }
+        
+        .library-header i {
+            font-size: 22px;
+        }
+
+        .library-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .library-item:hover {
+            background-color: var(--bg-highlight);
+        }
+
+        .library-item img {
+            width: 52px;
+            height: 52px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .library-item-info h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .library-item-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Contenedor Principal de Contenido */
+        .main-content {
+            flex: 1;
+            background: linear-gradient(to bottom, #2a1618 0%, var(--bg-base) 45%);
+            border-radius: 8px;
+            overflow-y: auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Barra de navegación superior */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(18, 18, 18, 0.4);
+            backdrop-filter: blur(25px);
+        }
+
+        .nav-arrows {
+            display: flex;
+            gap: 8px;
+        }
+
+        .arrow-btn {
+            background-color: rgba(0,0,0,0.7);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .search-container {
+            position: relative;
+            margin-left: 16px;
+            display: none;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b3b3b3;
+            font-size: 16px;
+        }
+
+        .search-bar {
+            background-color: #242424;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 16px 12px 46px;
+            color: var(--text-main);
+            width: 340px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(0,0,0,0.7);
+            padding: 4px 12px 4px 4px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .profile-badge img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Cuerpo del contenido */
+        .content-body {
+            padding: 0 32px 32px 32px;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Banner de Bienvenida */
+        .welcome-banner {
+            background: linear-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%), url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y29yYXolQzMlQjNuJTIwbGlnZXJvfGVufDB8fDB8fHww') center/cover;
+            min-height: 320px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 40px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .welcome-banner h1 {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            letter-spacing: -2px;
+        }
+
+        .message-slider {
+            font-size: 18px;
+            color: #f0f0f0;
+            max-width: 700px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            font-weight: 600;
+            min-height: 56px;
+        }
+
+        .banner-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .spotify-btn {
+            border: none;
+            border-radius: 50px;
+            padding: 14px 32px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .spotify-btn:hover {
+            transform: scale(1.04);
+        }
+
+        .btn-green {
+            background-color: var(--spotify-green);
+            color: #000;
+        }
+        .btn-green:hover { background-color: var(--spotify-green-hover); }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--text-muted);
+        }
+        .btn-outline:hover { border-color: var(--text-main); }
+
+        /* Lluvia de corazones */
+        .heart-rain {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .heart-drop {
+            position: absolute;
+            top: -40px;
+            font-size: 22px;
+            animation: fallDown linear forwards;
+            opacity: 0.85;
+            user-select: none;
+        }
+
+        @keyframes fallDown {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+            80%  { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(25deg); opacity: 0; }
+        }
+
+        /* Cursor typewriter */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            background: var(--spotify-green);
+            margin-left: 2px;
+            animation: blink 0.7s step-end infinite;
+            vertical-align: text-bottom;
+            height: 1em;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Bloque de carta expandida */
+        .expanded-letter {
+            display: none;
+            background-color: #161616;
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid #282828;
+        }
+
+        .expanded-letter h3 {
+            color: var(--spotify-green);
+            font-size: 22px;
+            margin-bottom: 16px;
+            font-weight: 800;
+        }
+
+        .expanded-letter p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #e0e0e0;
+            margin-bottom: 14px;
+        }
+
+        /* Secciones y Grilla de Tarjetas */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            margin-top: 28px;
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .section-header span {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .spotify-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card-item {
+            background-color: var(--bg-card);
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border 0.2s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .card-item:hover {
+            background-color: var(--bg-card-hover);
+        }
+
+        /* [MODIFICACIÓN] Estilo para tarjetas con contorno morado suave (Momentos Especiales) */
+        .moment-card {
+            border: 2px solid var(--purple-soft);
+        }
+
+        .card-cover {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+
+        .card-cover img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .play-hover-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 48px;
+            height: 48px;
+            background-color: var(--spotify-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 18px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, color 0.2s ease;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+
+        .card-item:hover .play-hover-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-item h4 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.2s ease;
+        }
+
+        .card-item p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* [MODIFICACIÓN] Cuando una dedicatoria está activa/seleccionada: Contorno rojo y signo rojo */
+        .card-item.active-track {
+            border: 2px solid var(--love-red);
+        }
+
+        .card-item.active-track h4 {
+            color: var(--love-red);
+        }
+
+        .card-item.active-track .play-hover-btn {
+            background-color: var(--love-red);
+            color: #ffffff;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Reproductor Inferior Fijo */
+        .bottom-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background-color: #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 100;
+        }
+
+        .track-info-panel {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 30%;
+            min-width: 180px;
+        }
+
+        .track-info-panel img {
+            width: 58px;
+            height: 58px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .track-text-meta h5 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .track-text-meta p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .track-info-panel .heart-icon {
+            color: var(--spotify-green);
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 14px;
+        }
+
+        .center-controls-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 40%;
+            max-width: 500px;
+        }
+
+        .control-buttons-row {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .control-buttons-row i {
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .control-buttons-row i:hover {
+            color: var(--text-main);
+        }
+
+        .control-buttons-row i.play-main {
+            font-size: 36px;
+            color: var(--text-main);
+        }
+
+        .scrubber-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .timeline-rail {
+            flex: 1;
+            height: 4px;
+            background-color: #4d4d4d;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .timeline-fill {
+            width: 35%;
+            height: 100%;
+            background-color: var(--text-main);
+            border-radius: 2px;
+        }
+
+        .timeline-rail:hover .timeline-fill {
+            background-color: var(--spotify-green);
+        }
+
+        .right-utility-panel {
+            width: 30%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 18px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+        .right-utility-panel i:hover { color: var(--text-main); cursor: pointer; }
+
+        /* Modal para las Fotos de los Recuerdos */
+        .overlay-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background-color: #1f1f1f;
+            border-radius: 10px;
+            width: 460px;
+            max-width: 90%;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        .modal-close-trigger {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(0,0,0,0.6);
+            color: var(--text-main);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-hero-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .modal-details {
+            padding: 24px;
+        }
+
+        .modal-details h3 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .modal-details p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Modal para canciones de la lista romántica */
+        .song-modal-card {
+            background-color: #1f1f1f;
+            border-radius: 12px;
+            width: 480px;
+            max-width: 90%;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        .song-modal-top {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 28px 28px 20px 28px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .song-modal-top img {
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+            flex-shrink: 0;
+        }
+
+        .song-modal-meta h3 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .song-modal-meta p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .song-modal-body {
+            padding: 20px 28px 28px 28px;
+        }
+
+        .song-modal-desc {
+            font-size: 15px;
+            color: #d0d0d0;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .song-modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .song-modal-actions button {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .song-modal-actions button:hover {
+            transform: scale(1.03);
+            opacity: 0.9;
+        }
+
+        .btn-close-song {
+            background-color: #2a2a2a;
+            color: var(--text-main);
+            border: 1px solid #444 !important;
+        }
+
+        .btn-play-song {
+            background-color: var(--spotify-green);
+            color: #000;
+        }
+        /* ── Fondo de estrellas ───────────────────────────────────── */
+        #starCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container, .player-footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Pantalla de bienvenida ───────────────────────────────── */
+        #welcomeScreen {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+
+        .welcome-box {
+            background: #161616;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 48px 44px;
+            width: 380px;
+            max-width: 92vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .welcome-box .spotify-icon-big {
+            color: var(--spotify-green);
+            font-size: 52px;
+            margin-bottom: 4px;
+        }
+
+        .welcome-box h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .welcome-box p {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .welcome-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 50px;
+            border: 2px solid #333;
+            background: #0d0d0d;
+            color: var(--text-main);
+            font-size: 15px;
+            font-family: 'Figtree', sans-serif;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .welcome-input:focus {
+            border-color: var(--spotify-green);
+        }
+
+        .welcome-input.error {
+            border-color: var(--love-red);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25%      { transform: translateX(-8px); }
+            75%      { transform: translateX(8px); }
+        }
+
+        .welcome-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 50px;
+            border: none;
+            background: var(--spotify-green);
+            color: #000;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.2s;
+            font-family: 'Figtree', sans-serif;
+        }
+
+        .welcome-btn:hover {
+            transform: scale(1.03);
+            opacity: 0.92;
+        }
+
+        .welcome-error-msg {
+            font-size: 13px;
+            color: var(--love-red);
+            min-height: 18px;
+            text-align: center;
+        }
+
+        #welcomeScreen.hidden {
+            animation: fadeOutScreen 0.6s ease forwards;
+        }
+
+        @keyframes fadeOutScreen {
+            to { opacity: 0; pointer-events: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fondo de estrellas -->
+    <canvas id="starCanvas"></canvas>
+
+    <!-- Pantalla de bienvenida -->
+    <div id="welcomeScreen">
+        <div class="welcome-box">
+            <i class="fab fa-spotify spotify-icon-big"></i>
+            <h2>🔐 Acceso especial</h2>
+            <p>Esta página fue hecha con mucho amor.<br>Ingresa la clave secreta para entrar 💖</p>
+            <input class="welcome-input" id="passwordInput" type="password"
+                placeholder="Escribe la clave..."
+                onkeydown="if(event.key==='Enter') checkPassword()">
+            <button class="welcome-btn" onclick="checkPassword()">Entrar ❤️</button>
+            <span class="welcome-error-msg" id="errorMsg"></span>
+        </div>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="left-sidebar">
+            <div class="sidebar-box">
+                <div class="spotify-logo">
+                    <i class="fab fa-spotify"></i> Spotify
+                </div>
+                <ul class="nav-list">
+                    <li class="nav-item active" onclick="navigateTab('inicio-tab', this)">
+                        <i class="fas fa-home"></i> Inicio
+                    </li>
+                    <li class="nav-item" onclick="navigateTab('lista-tab', this)">
+                        <i class="fas fa-search"></i> Buscar Detalles
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-box library-box">
+                <div class="library-header">
+                    <i class="fas fa-layer-group"></i> Tu biblioteca
+                </div>
+                <div class="library-item" onclick="navigateTab('lista-tab', document.querySelectorAll('.nav-item')[1])">
+                    <img src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQHUz8OSiaGX7iGATs04L1hZrz9GNbOlx_LpAiNq3rYMXdZbtcg" alt="Lista">
+                    <div class="library-item-info">
+                        <h4>Nuestra lista romántica</h4>
+                        <p>Lista • 4 elementos</p>
+                    </div>
+                </div>
+                <div class="library-item" onclick="navigateTab('momentos-tab', null)">
+                    <img src="https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQvm-wwTr1-bQY-jrLM5L2ZJYY7F5EN_jL-qMba1YPyYb9kshET" alt="Momentos">
+                    <div class="library-item-info">
+                        <h4>Momentos especiales</h4>
+                        <p>Álbum • Recuerdos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            
+            <div class="top-navbar">
+                <div style="display: flex; align-items: center;">
+                    <div class="nav-arrows">
+                        <button class="arrow-btn"><i class="fas fa-chevron-left"></i></button>
+                        <button class="arrow-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="search-container" id="globalSearchContainer">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="search-bar" id="searchField" placeholder="¿Qué quieres buscar o recordar?" oninput="filterCards()">
+                    </div>
+                </div>
+
+                <div class="profile-badge">
+                    <img src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSmzQgdarPpWXrXJ8xJNLNxlcU96YowbdDME9JTz8Qeo6KlBznK" alt="Avatar">
+                    <span>Para mi princesa</span>
+                </div>
+            </div>
+
+            <div class="content-body">
+                
+                <div id="inicio-tab" class="tab-content active">
+                    <div class="welcome-banner">
+                        <h1>❤️ Te quiero mucho ❤️</h1>
+                        <p class="message-slider" id="messageOutput">Cargando tus mensajes diarios...</p>
+                        <div class="banner-actions">
+                            <button class="spotify-btn btn-green" onclick="rotateMessage()">Siguiente mensaje</button>
+                            <button class="spotify-btn btn-outline" id="letterTrigger" onclick="toggleLetterBox()">Ver carta completa</button>
+                        </div>
+                    </div>
+
+                    <div class="expanded-letter" id="letterBox">
+                        <h3>❤️ Para la niña más hermosa del mundo ❤️</h3>
+                        <p id="lp1"></p>
+                        <p id="lp2"></p>
+                        <p id="lp3"></p>
+                        <p id="lp4"></p>
+                        <p id="lp5"></p>
+                    </div>
+
+                    <div class="section-header">
+                        <h2>Escuchado recientemente</h2>
+                    </div>
+                    <div class="spotify-grid">
+                        <div class="card-item" onclick="navigateTab('lista-tab', document.querySelectorAll('.nav-item')[1])">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQHUz8OSiaGX7iGATs04L1hZrz9GNbOlx_LpAiNq3rYMXdZbtcg" alt="Lista">
+                                <div class="play-hover-btn"><i class="fas fa-play"></i></div>
+                            </div>
+                            <h4>Nuestra lista romántica</h4>
+                            <p>Tus dedicatorias personalizadas</p>
+                        </div>
+                        <div class="card-item moment-card" onclick="navigateTab('momentos-tab', null)">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQvm-wwTr1-bQY-jrLM5L2ZJYY7F5EN_jL-qMba1YPyYb9kshET" alt="Momentos">
+                                <div class="play-hover-btn"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <h4>Momentos especiales</h4>
+                            <p>Fotos y memorias compartidas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lista-tab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Nuestra lista romántica</h2>
+                        <span>Detalles para nosotros</span>
+                    </div>
+                    
+                    <div class="spotify-grid target-grid">
+                        <div class="card-item active-track" onclick="openSongModal('Te quiero mucho mi princesa ❤️', 'No importa lo que pase o las cosas que pasemos, yo siempre te voy a amar y apoyar mi niña hermosa ❤️', 'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQHUz8OSiaGX7iGATs04L1hZrz9GNbOlx_LpAiNq3rYMXdZbtcg', this)">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQHUz8OSiaGX7iGATs04L1hZrz9GNbOlx_LpAiNq3rYMXdZbtcg" alt="Track 1">
+                                <div class="play-hover-btn"><i class="fas fa-play"></i></div>
+                            </div>
+                            <h4>Te quiero mucho mi princesa ❤️</h4>
+                            <p>No importa lo que pase o las cosas que pasemos, yo siempre te voy a amar y apoyar mi niña hermosa ❤️</p>
+                        </div>
+                        <div class="card-item" onclick="openSongModal('Juntos por siempre', 'Te prometo estar contigo siempre y nunca dejarte, te mostraré que a pesar de que otras personas te dejaron yo no lo haré ❤️', 'https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRBl__4ox5V25hcDOFesX99K0iEmRUI0QzIvnd3id3wbOQ8h3E5', this)">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRBl__4ox5V25hcDOFesX99K0iEmRUI0QzIvnd3id3wbOQ8h3E5" alt="Track 2">
+                                <div class="play-hover-btn"><i class="fas fa-play"></i></div>
+                            </div>
+                            <h4>Juntos por siempre</h4>
+                            <p>Te prometo estar contigo siempre y nunca dejarte, te mostraré que a pesar de que otras personas te dejaron yo no lo haré...</p>
+                        </div>
+                        <div class="card-item" onclick="openSongModal('Me gusta hablar contigo', 'Incluso si solo podemos hablar de forma virtual, eres muy importante para mí y me alegras con tu forma de ser ❤️', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf09LAaGqXDlcQNeiLA_EBRy-0kA5AStJPLa8wy7_e_PYCo5Wf', this)">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSf09LAaGqXDlcQNeiLA_EBRy-0kA5AStJPLa8wy7_e_PYCo5Wf" alt="Track 3">
+                                <div class="play-hover-btn"><i class="fas fa-play"></i></div>
+                            </div>
+                            <h4>Me gusta hablar contigo</h4>
+                            <p>Incluso si solo podemos hablar de forma virtual, eres muy importante para mí y me alegras con tu forma de ser ❤️</p>
+                        </div>
+                        <div class="card-item" onclick="openSongModal('Estar contigo juntos mi niña', 'Quisiera poder estar a tu lado físicamente, algún día lo estaremos mi niña hermosa, te lo prometo ❤️', 'https://i.pinimg.com/236x/74/44/5c/74445cac19bc514ae8f3f570a0e194bd.jpg', this)">
+                            <div class="card-cover">
+                                <img src="https://i.pinimg.com/236x/74/44/5c/74445cac19bc514ae8f3f570a0e194bd.jpg" alt="Track 4">
+                                <div class="play-hover-btn"><i class="fas fa-play"></i></div>
+                            </div>
+                            <h4>Estar contigo juntos mi niña</h4>
+                            <p>Quisiera poder estar a tu lado físicamente, algún día lo estaremos mi niña hermosa, te lo prometo ❤️</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="momentos-tab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Nuestros momentos</h2>
+                        <span>Haz clic para ampliar el recuerdo</span>
+                    </div>
+
+                    <div class="spotify-grid target-grid">
+                        <div class="card-item moment-card" onclick="launchModal('La primera vez que nos conocimos mi niña', 'La primera vez que nos hablamos no pensé que te convertirías en alguien tan importante para mí, te convertiste en la persona que más quiero y te ganaste la parte cariñosa, comprensiva y tierna de mí ❤️', 'https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQvm-wwTr1-bQY-jrLM5L2ZJYY7F5EN_jL-qMba1YPyYb9kshET')">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQvm-wwTr1-bQY-jrLM5L2ZJYY7F5EN_jL-qMba1YPyYb9kshET" alt="M1">
+                                <div class="play-hover-btn"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <h4>La primera vez que nos conocimos mi niña</h4>
+                            <p>Ver recuerdo completo</p>
+                        </div>
+                        <div class="card-item moment-card" onclick="launchModal('Mi lugar favorito', 'Te convertiste en mi lugar favorito mi niña, cuando hablo contigo me siento seguro y querido, no pienso alejarme de ti nunca mi niña hermosa porque te quiero mucho ❤️', 'https://media.istockphoto.com/id/492610640/photo/back-view-of-a-couple-watching-sun-on-the-beach.jpg?s=612x612&w=0&k=20&c=v9vBvq32mQNkJILmBhJMePi8_eXgM1LMzHGl4gwBXEs=')">
+                            <div class="card-cover">
+                                <img src="https://media.istockphoto.com/id/492610640/photo/back-view-of-a-couple-watching-sun-on-the-beach.jpg?s=612x612&w=0&k=20&c=v9vBvq32mQNkJILmBhJMePi8_eXgM1LMzHGl4gwBXEs=" alt="M2">
+                                <div class="play-hover-btn"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <h4>Mi lugar favorito</h4>
+                            <p>Ver recuerdo completo</p>
+                        </div>
+                        <div class="card-item moment-card" onclick="launchModal('Eres lo mejor que me pasó mi niña ❤️', 'Nunca dudes lo mucho que vales para mí, te quiero demasiado y cuando llegaste a mi vida la cambiaste por completo, eres alguien increíble, maravillosa y bonita, nunca pienses que no eres suficiente ❤️', 'https://m.media-amazon.com/images/I/61qr8l-Q3GL._AC_UF894,1000_QL80_.jpg')">
+                            <div class="card-cover">
+                                <img src="https://m.media-amazon.com/images/I/61qr8l-Q3GL._AC_UF894,1000_QL80_.jpg" alt="M3">
+                                <div class="play-hover-btn"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <h4>Eres lo mejor que me pasó mi niña ❤️</h4>
+                            <p>Ver recuerdo completo</p>
+                        </div>
+                        <div class="card-item moment-card" onclick="launchModal('Prometo cuidarte, quererte y estar contigo siempre mi niña ❤️', 'Mi niña hermosa yo voy a estar para ti cada vez que me necesites, nunca te voy a dejar sola, eres alguien impresionante y no quiero perderte, y quiero que sepas que no puedo estar bien sin ti, te amo ❤️', 'https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRBl__4ox5V25hcDOFesX99K0iEmRUI0QzIvnd3id3wbOQ8h3E5')">
+                            <div class="card-cover">
+                                <img src="https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRBl__4ox5V25hcDOFesX99K0iEmRUI0QzIvnd3id3wbOQ8h3E5" alt="M4">
+                                <div class="play-hover-btn"><i class="fas fa-expand"></i></div>
+                            </div>
+                            <h4>Prometo cuidarte...</h4>
+                            <p>Ver recuerdo completo</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="bottom-player">
+        <div class="track-info-panel">
+            <img id="footerTrackImg" src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQHUz8OSiaGX7iGATs04L1hZrz9GNbOlx_LpAiNq3rYMXdZbtcg" alt="Miniatura">
+            <div class="track-text-meta">
+                <h5 id="footerTrackTitle">Te quiero mucho mi princesa ❤️</h5>
+                <p id="footerTrackDesc">Dedicatoria seleccionada</p>
+            </div>
+            <i class="fas fa-heart heart-icon"></i>
+        </div>
+
+        <div class="center-controls-panel">
+            <div class="control-buttons-row">
+                <i class="fas fa-random" title="Aleatorio"></i>
+                <i class="fas fa-step-backward" title="Anterior"></i>
+                <i class="fas fa-play-circle play-main" title="Reproducir"></i>
+                <i class="fas fa-step-forward" title="Siguiente"></i>
+                <i class="fas fa-redo" title="Repetir"></i>
+            </div>
+            <div class="scrubber-bar-wrapper">
+                <span>1:24</span>
+                <div class="timeline-rail">
+                    <div class="timeline-fill"></div>
+                </div>
+                <span>3:35</span>
+            </div>
+        </div>
+
+        <div class="right-utility-panel">
+            <i class="fas fa-list-ul" title="Cola"></i>
+            <i class="fas fa-laptop-house" title="Dispositivos"></i>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-volume-up"></i>
+                <div class="timeline-rail" style="width: 80px;"><div class="timeline-fill" style="width: 70%;"></div></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal para canciones de la lista romántica -->
+    <div class="overlay-modal" id="songModal" onclick="hideSongModal()">
+        <div class="song-modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close-trigger" onclick="hideSongModal()">×</button>
+            <div class="song-modal-top">
+                <img id="songModalImg" src="" alt="Canción">
+                <div class="song-modal-meta">
+                    <h3 id="songModalTitle">Título</h3>
+                    <p id="songModalSubtitle">Dedicatoria especial ❤️</p>
+                </div>
+            </div>
+            <div class="song-modal-body">
+                <p class="song-modal-desc" id="songModalDesc">Descripción</p>
+                <div class="song-modal-actions">
+                    <button class="btn-close-song" onclick="hideSongModal()">Cerrar</button>
+                    <button class="btn-play-song" id="songModalPlayBtn" onclick="playSong()">
+                        <i class="fas fa-play"></i> Reproducir canción
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay-modal" id="memoryModal" onclick="hideModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close-trigger" onclick="hideModal()">×</button>
+            <img id="modalHero" class="modal-hero-img" src="" alt="Recuerdo">
+            <div class="modal-details">
+                <h3 id="modalTitleText">Título</h3>
+                <p id="modalDescText">Descripción</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const lovePhrases = [
+            "❤️ Gracias por ser mi lugar seguro mi niña, contigo me siento bien, me haces sentir querido y te lo agradezco mucho ❤️",
+            "❤️ Cuando hablo contigo me siento bien mi niña hermosa, me siento tranquilo y no te quiero perder nunca ❤️",
+            "❤️ Eres más que solo mi mejor amiga, eres lo mejor que me pasó y lo que nunca quisiera perder, te amo mi niña hermosa ❤️",
+            "❤️ No necesito nada más en la vida que no seas tú mi niña, contigo me siento completo y bien ❤️",
+            "❤️ Todo esto es una forma en la que expreso todo mi amor hacia ti, y que nunca dudes que hay alguien al que le importas ❤️"
+        ];
+
+        let indexPhrase = 0;
+        document.getElementById('messageOutput').innerText = lovePhrases[indexPhrase];
+
+        function rotateMessage() {
+            indexPhrase = (indexPhrase + 1) % lovePhrases.length;
+            document.getElementById('messageOutput').innerText = lovePhrases[indexPhrase];
+        }
+
+        function navigateTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            if (element) element.classList.add('active');
+
+            const searchBar = document.getElementById('globalSearchContainer');
+            if (tabId === 'inicio-tab') {
+                searchBar.style.display = 'none';
+            } else {
+                searchBar.style.display = 'block';
+                document.getElementById('searchField').value = '';
+                filterCards();
+            }
+        }
+
+        // ── Typewriter ──────────────────────────────────────────────
+        const letterParagraphs = [
+            { id: 'lp1', text: 'Esta página la hice para ti, mi niña, para recordarte lo muchísimo que te quiero. 🌙' },
+            { id: 'lp2', text: 'Quiero que cuando la veas recuerdes lo especial que eres para mí, porque incluso en la distancia logras hacer mis días más bonitos. 💛' },
+            { id: 'lp3', text: 'Te voy a elegir a ti siempre mi niña hermosa, en los buenos y malos momentos, y te quiero más que a nada en este mundo 💜.' },
+            { id: 'lp4', text: 'A veces no encuentro las palabras exactas para explicarte lo importante que eres para mí, porque en verdad te quiero y nunca voy a dejarte sola. Quiero que cada vez que te hablo recuerdes que hay alguien aquí pensando en ti con muchísimo cariño, admirando cada parte de tu forma de ser y agradeciendo haberte encontrado. ❤️' },
+            { id: 'lp5', text: 'Gracias por existir mi niña, por quedarte conmigo, por hacerme sentir tan especial también. Tú eres mi princesa y prometo protegerte y quererte por siempre 💚' }
+        ];
+
+        let typewriterRunning = false;
+
+        function typewriterSequence() {
+            if (typewriterRunning) return;
+            typewriterRunning = true;
+            // Limpiar todos los párrafos
+            letterParagraphs.forEach(p => { document.getElementById(p.id).innerHTML = ''; });
+
+            let pIndex = 0;
+            function typeNextParagraph() {
+                if (pIndex >= letterParagraphs.length) { typewriterRunning = false; return; }
+                const { id, text } = letterParagraphs[pIndex];
+                const el = document.getElementById(id);
+                const cursor = document.createElement('span');
+                cursor.className = 'typewriter-cursor';
+                el.appendChild(cursor);
+                let charIndex = 0;
+                const interval = setInterval(() => {
+                    if (charIndex < text.length) {
+                        cursor.insertAdjacentText('beforebegin', text[charIndex]);
+                        charIndex++;
+                    } else {
+                        clearInterval(interval);
+                        cursor.remove();
+                        pIndex++;
+                        setTimeout(typeNextParagraph, 300);
+                    }
+                }, 28);
+            }
+            typeNextParagraph();
+        }
+
+        // ── Lluvia de corazones ──────────────────────────────────────
+        let heartRainInterval = null;
+        let heartContainer = null;
+
+        function startHeartRain() {
+            if (heartContainer) return;
+            heartContainer = document.createElement('div');
+            heartContainer.className = 'heart-rain';
+            document.body.appendChild(heartContainer);
+
+            const symbols = ['❤️','💖','💕','✨','🌸','💗','💓','⭐','🌟'];
+            heartRainInterval = setInterval(() => {
+                const drop = document.createElement('span');
+                drop.className = 'heart-drop';
+                drop.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                drop.style.left = Math.random() * 100 + 'vw';
+                const dur = (Math.random() * 3 + 3).toFixed(2);
+                drop.style.animationDuration = dur + 's';
+                drop.style.fontSize = (Math.random() * 16 + 14) + 'px';
+                heartContainer.appendChild(drop);
+                setTimeout(() => drop.remove(), parseFloat(dur) * 1000 + 100);
+            }, 120);
+        }
+
+        function stopHeartRain() {
+            if (heartRainInterval) { clearInterval(heartRainInterval); heartRainInterval = null; }
+            if (heartContainer) { heartContainer.remove(); heartContainer = null; }
+        }
+
+        // ── Toggle carta ─────────────────────────────────────────────
+        function toggleLetterBox() {
+            const box = document.getElementById('letterBox');
+            const btn = document.getElementById('letterTrigger');
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+                btn.innerText = 'Ver carta completa';
+                stopHeartRain();
+                typewriterRunning = false;
+            } else {
+                box.style.display = 'block';
+                btn.innerText = 'Ocultar carta';
+                box.scrollIntoView({ behavior: 'smooth' });
+                typewriterSequence();
+                startHeartRain();
+                setTimeout(stopHeartRain, 12000); // lluvia dura 12 seg
+            }
+        }
+
+        // URLs de canciones (Google Drive enlace directo)
+        const songUrls = {
+            'Te quiero mucho mi princesa ❤️': 'https://mp3tourl.com/audio/1779894564777-693725a4-7f73-4ea3-abb7-94a1d5646f38.mp3',
+            'Juntos por siempre':             'https://mp3tourl.com/audio/1779894612966-0a85f0be-8a83-4d1f-b6f5-713feffa535f.mp3',
+            'Me gusta hablar contigo':        'https://mp3tourl.com/audio/1779894631069-8f1b20a4-9ee5-4a23-95c7-8ca0241ae166.mp3',
+            'Estar contigo juntos mi niña':   'https://mp3tourl.com/audio/1779894678673-35e201ce-646a-4f46-86d5-66921c3236f3.mp3'
+        };
+
+        // Elemento de audio global
+        const audioPlayer = new Audio();
+        let isPlaying = false;
+
+        // Modal para canciones de la lista romántica
+        let currentSongElement = null;
+
+        function openSongModal(title, desc, imgSrc, element) {
+            document.getElementById('songModalTitle').innerText = title;
+            document.getElementById('songModalDesc').innerText = desc;
+            document.getElementById('songModalImg').src = imgSrc;
+            document.getElementById('songModalSubtitle').innerText = 'Dedicatoria especial ❤️';
+            currentSongElement = { title, desc, imgSrc, element };
+            document.getElementById('songModal').classList.add('active');
+        }
+
+        function hideSongModal() {
+            document.getElementById('songModal').classList.remove('active');
+        }
+
+        function playSong() {
+            if (currentSongElement) {
+                const { title, desc, imgSrc, element } = currentSongElement;
+                updateFooterTrack(title, desc, imgSrc, element);
+
+                // Cargar y reproducir el audio
+                const url = songUrls[title];
+                if (url) {
+                    audioPlayer.pause();
+                    audioPlayer.src = url;
+                    audioPlayer.play();
+                    isPlaying = true;
+                    updatePlayButton(true);
+                }
+            }
+            hideSongModal();
+        }
+
+        // Controlar el botón de play/pause del footer
+        function updatePlayButton(playing) {
+            const btn = document.querySelector('.play-main');
+            btn.classList.toggle('fa-play-circle', !playing);
+            btn.classList.toggle('fa-pause-circle', playing);
+        }
+
+        document.querySelector('.play-main').addEventListener('click', function() {
+            if (isPlaying) {
+                audioPlayer.pause();
+                isPlaying = false;
+            } else {
+                audioPlayer.play();
+                isPlaying = true;
+            }
+            updatePlayButton(isPlaying);
+        });
+
+        // Barra de progreso en tiempo real
+        audioPlayer.addEventListener('timeupdate', function() {
+            const fill = document.querySelector('.scrubber-bar-wrapper .timeline-fill');
+            const current = document.querySelector('.scrubber-bar-wrapper span:first-child');
+            const total = document.querySelector('.scrubber-bar-wrapper span:last-child');
+            if (audioPlayer.duration) {
+                const pct = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                fill.style.width = pct + '%';
+                current.innerText = formatTime(audioPlayer.currentTime);
+                total.innerText = formatTime(audioPlayer.duration);
+            }
+        });
+
+        audioPlayer.addEventListener('ended', function() {
+            isPlaying = false;
+            updatePlayButton(false);
+        });
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60);
+            const s = Math.floor(secs % 60).toString().padStart(2, '0');
+            return m + ':' + s;
+        }
+
+        // [MODIFICACIÓN] Lógica para cambiar contornos y el signo de reproducción de manera dinámica
+        function updateFooterTrack(title, description, imgPath, element) {
+            document.getElementById('footerTrackTitle').innerText = title;
+            document.getElementById('footerTrackDesc').innerText = description;
+            document.getElementById('footerTrackImg').src = imgPath;
+
+            // Quitamos la clase de activa a todas las canciones de la lista
+            document.querySelectorAll('#lista-tab .card-item').forEach(card => card.classList.remove('active-track'));
+            
+            // Le asignamos la clase activa (Borde rojo y botón de reproducción rojo fijo) a la seleccionada
+            element.classList.add('active-track');
+        }
+
+        function launchModal(title, text, imageSrc) {
+            document.getElementById('modalTitleText').innerText = title;
+            document.getElementById('modalDescText').innerText = text;
+            document.getElementById('modalHero').src = imageSrc;
+            document.getElementById('memoryModal').classList.add('active');
+        }
+
+        function hideModal() {
+            document.getElementById('memoryModal').classList.remove('active');
+        }
+
+        function filterCards() {
+            const filterValue = document.getElementById('searchField').value.toLowerCase();
+            const activeTab = document.querySelector('.tab-content.active');
+            const cards = activeTab.querySelectorAll('.target-grid .card-item');
+
+            cards.forEach(card => {
+                const title = card.querySelector('h4').innerText.toLowerCase();
+                const desc = card.querySelector('p').innerText.toLowerCase();
+                if (title.includes(filterValue) || desc.includes(filterValue)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        // ── Pantalla de bienvenida ────────────────────────────────
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value.trim().toLowerCase();
+            const correct = 'juntos por siempre';
+            if (input === correct) {
+                const screen = document.getElementById('welcomeScreen');
+                screen.classList.add('hidden');
+                setTimeout(() => screen.remove(), 650);
+            } else {
+                const inp = document.getElementById('passwordInput');
+                const msg = document.getElementById('errorMsg');
+                msg.innerText = 'Clave incorrecta, inténtalo de nuevo 💔';
+                inp.classList.add('error');
+                inp.value = '';
+                setTimeout(() => inp.classList.remove('error'), 400);
+            }
+        }
+
+        // ── Fondo de estrellas ────────────────────────────────────
+        (function() {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+
+            function resize() {
+                canvas.width  = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function initStars() {
+                stars = [];
+                const count = Math.floor((canvas.width * canvas.height) / 6000);
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 1.4 + 0.3,
+                        alpha: Math.random(),
+                        speed: Math.random() * 0.005 + 0.002,
+                        dir: Math.random() > 0.5 ? 1 : -1
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    s.alpha += s.speed * s.dir;
+                    if (s.alpha >= 1 || s.alpha <= 0) s.dir *= -1;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+
+            resize();
+            initStars();
+            draw();
+            window.addEventListener('resize', () => { resize(); initStars(); });
+        })();
+
+    </script>
+</body>
+</html>
